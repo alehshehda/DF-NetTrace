@@ -1,0 +1,62 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc
+\begin{tikzpicture}[>= {Stealth[length=2.2mm, width=1.5mm]}]
+  % --- Uczestnicy (3 linie życia z szerokim odstępem) ---
+  \node[iconnode] (court) at (0,0) {\AffIcon[1.1cm]{sq_office}};
+  \node[iconnode] (isp)   at (7.6,0) {\AffIcon[1.1cm]{sq_server}};
+  \node[iconnode] (telco) at (15.2,0) {\AffIcon[1.1cm]{sq_router}};
+
+  \node[iconlabel, below=0.18cm of court] (court_lbl) {%
+    \textbf{Sąd / Prokuratura}\\
+    {\color{acadMuted}(organ procesowy)}%
+  };
+  \node[iconlabel, below=0.18cm of isp] (isp_lbl) {%
+    \textbf{Usługodawca}\\
+    {\color{acadMuted}(Proxy / WWW, ew. CDN)}%
+  };
+  \node[iconlabel, below=0.18cm of telco] (telco_lbl) {%
+    \textbf{Operator (MNO / MVNO)}\\
+    {\color{acadMuted}(CGNAT, PGW/SMF-UPF, CRM)}%
+  };
+
+  % --- Pionowe linie życia ---
+  \coordinate (c_top) at (court_lbl.south);
+  \coordinate (i_top) at (isp_lbl.south);
+  \coordinate (t_top) at (telco_lbl.south);
+
+  \draw[lifeline] (c_top) -- (0,-8.7);
+  \draw[lifeline] (i_top) -- (7.6,-8.7);
+  \draw[lifeline] (t_top) -- (15.2,-8.7);
+
+  % --- Krok 1: Sąd -> Usługodawca ---
+  \draw[flow] (0,-2.35) --
+    node[flowlabel, above=2pt] {1) Żądanie (u.ś.u.d.e., art. 218a, 217/236a k.p.k.)}
+    (7.6,-2.35);
+
+  % --- Krok 2: Usługodawca -> Sąd ---
+  \draw[flow, draw=acadBlue] (7.6,-3.35) --
+    node[flowlabel, above=2pt, text=acadBlue] {2) 5-krotka (lub IP + cel + UTC), User-Agent, logi CDN}
+    (0,-3.35);
+
+  % --- Krok 3: Sąd -> Operator ---
+  \draw[flow] (0,-4.45) --
+    node[flowlabel, above=2pt, pos=0.75] {3) Postanowienie (art. 218 k.p.k.): korelacja CGNAT}
+    (15.2,-4.45);
+
+  % --- Krok 4: Wewnętrzna korelacja u operatora ---
+  \node[block, text width=5.6cm, align=center] at (15.2,-5.6) {%
+    \textbf{4) Korelacja logów operatora}\\
+    CGNAT $\rightarrow$ PGW/SMF-UPF\\
+    (Diameter/SBI) $\rightarrow$ IMSI, IMEI, ECGI $\rightarrow$ CRM%
+  };
+
+  % --- Krok 5: Operator -> Sąd ---
+  \draw[flow, draw=acadBlue] (15.2,-6.85) --
+    node[flowlabel, above=2pt, pos=0.75, text=acadBlue] {5) Dane abonenta (lub wskazanie MVNO), MSISDN, IMEI}
+    (0,-6.85);
+
+  % --- Krok 6: Ocena dowodowa Sądu ---
+  \node[accent, text width=5.2cm, align=center] at (0,-7.95) {%
+    \textbf{6) Ocena dowodowa i dalsze czynności}\\
+    Abonent $\neq$ automatycznie sprawca (weryfikacja urządzenia)%
+  };
+\end{tikzpicture}

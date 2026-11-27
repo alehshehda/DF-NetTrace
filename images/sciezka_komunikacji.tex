@@ -1,0 +1,71 @@
+% !tikz-libs: babel,positioning,arrows.meta,calc,fit,backgrounds
+\begin{tikzpicture}[>= {Stealth[length=2.2mm, width=1.5mm]}]
+  % --- Węzły ikon (układ horyzontalny) ---
+  \node[iconnode] (ue) at (0,0) {\AffIcon[1.15cm]{sq_phone_wireless}};
+  \node[iconnode, right=3.2cm of ue] (ran) {\AffIcon[1.15cm]{sq_wlc}};
+  \node[iconnode, right=3.8cm of ran] (cgnat) {\AffIcon[1.15cm]{sq_router}};
+  \node[iconnode, right=5.0cm of cgnat] (cdn) {\AffIcon[1.15cm]{sq_loadbalancer}};
+  \node[iconnode, right=3.0cm of cdn] (srv) {\AffIcon[1.15cm]{sq_server}};
+
+  % --- Podpisy pod ikonami (bez ramek) ---
+  \node[iconlabel, below=0.22cm of ue] (ue_lbl) {%
+    \textbf{Urządzenie (UE)}\\
+    \texttt{SIM: IMSI / IMEI}\\
+    \texttt{100.64.12.5:54321}%
+  };
+  \node[iconlabel, below=0.22cm of ran] (ran_lbl) {%
+    \textbf{Stacja bazowa}\\
+    \texttt{eNodeB / gNodeB}\\
+    \texttt{ECGI: 260-01-4821}%
+  };
+  \node[iconlabel, below=0.22cm of cgnat] (cgnat_lbl) {%
+    \textbf{SGW/PGW, UPF + CGNAT}\\
+    \texttt{100.64.12.5:54321} $\rightarrow$\\
+    \texttt{198.51.100.42:41289}%
+  };
+  \node[iconlabel, below=0.22cm of cdn] (cdn_lbl) {%
+    \textbf{Reverse Proxy}\\
+    \texttt{TLS / WAF}\\
+    \texttt{203.0.113.25:443}%
+  };
+  \node[iconlabel, below=0.22cm of srv] (srv_lbl) {%
+    \textbf{Serwer WWW}\\
+    \texttt{Aplikacja + DB}\\
+    \texttt{10.20.0.15:8080}%
+  };
+
+  % --- Przepływy komunikacji ---
+  \draw[flow] (ue.east) --
+    node[flowlabel, above=2pt] {Radio 4G/5G}
+    node[flowlabel, below=2pt, text=acadMuted] {Uwierzyt. SIM}
+    (ran.west);
+
+  \draw[flow] (ran.east) --
+    node[flowlabel, above=2pt] {Tunel GTP-U}
+    node[flowlabel, below=2pt, text=acadMuted] {S1-U/S5 (4G) / N3 (5G)}
+    (cgnat.west);
+
+  \draw[flow, draw=acadBlue] (cgnat.east) --
+    node[flowlabel, above=2pt, text=acadBlue] {Internet (BGP / AS)}
+    node[flowlabel, below=2pt, text=acadMuted] {HTTPS / QUIC (:443)}
+    (cdn.west);
+
+  \draw[flow] (cdn.east) --
+    node[flowlabel, above=2pt] {HTTP POST + XFF}
+    node[flowlabel, below=2pt, text=acadMuted] {Logi WWW / DB}
+    (srv.west);
+
+  % --- Strefy zaufania (wyłącznie obrys, bez szarego tła) ---
+  \coordinate (op_top) at ($(ran.north)+(0,0.65cm)$);
+  \coordinate (srv_top) at ($(cdn.north)+(0,0.65cm)$);
+
+  \begin{scope}[on background layer]
+    \node[zone, fit=(ran)(cgnat)(ran_lbl)(cgnat_lbl)(op_top), inner sep=8pt] (z_op) {};
+    \node[zone, fit=(cdn)(srv)(cdn_lbl)(srv_lbl)(srv_top), inner sep=8pt] (z_srv) {};
+  \end{scope}
+
+  \node[anchor=north, font=\scriptsize\bfseries, text=acadMuted]
+    at ([yshift=-4pt]z_op.north) {SIEĆ OPERATORA KOMÓRKOWEGO};
+  \node[anchor=north, font=\scriptsize\bfseries, text=acadMuted]
+    at ([yshift=-4pt]z_srv.north) {INFRASTRUKTURA USŁUGODAWCY};
+\end{tikzpicture}

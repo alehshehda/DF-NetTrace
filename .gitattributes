@@ -1,0 +1,14 @@
+# Jednolite końce linii LF (spójność między Windows, Linux i Overleaf)
+* text=auto eol=lf
+
+*.tex text eol=lf
+*.bib text eol=lf
+*.bst text eol=lf
+*.md  text eol=lf
+
+# Pliki binarne
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pdf  binary
+*.eps  binary

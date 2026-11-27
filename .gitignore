@@ -1,0 +1,41 @@
+# Pliki pomocnicze i wyjściowe LaTeX / BibTeX / latexmk
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.dvi
+*.fdb_latexmk
+*.fls
+*.glo
+*.gls
+*.glg
+*.idx
+*.ilg
+*.ind
+*.ist
+*.loa
+*.lof
+*.log
+*.lol
+*.lot
+*.nav
+*.out
+*.ps
+*.run.xml
+*.snm
+*.synctex
+*.synctex.gz
+*.synctex(busy)
+*.thm
+*.toc
+*.vrb
+*.xdv
+
+# Skompilowane PDF-y w katalogu głównym (nie ignoruje grafik w images/ i appendices/)
+/*.pdf
+
+# Pliki systemowe i tymczasowe
+.DS_Store
+Thumbs.db
+*.bak
+*~

@@ -1,0 +1,47 @@
+\chapter{Wymagane dane i korelacja śladów}
+
+Identyfikacja abonenta jest procesem dwuetapowym. Sąd nie może zacząć od operatora komórkowego, ponieważ na początku nie zna nawet sieci, z której wysłano komentarz. Pierwszym adresatem postanowienia jest usługodawca, a uzyskane metadane stanowią klucz do korelacji po stronie operatora (rys. \ref{fig:korelacja}).
+
+\TikzFigure[0.86]{korelacja_sledcza.tex}{Chronologiczny przebieg korelacji śledczej między Sądem, usługodawcą i operatorem komórkowym}{fig:korelacja}
+
+\section{Informacje wymagane od usługodawcy}
+
+Na podstawie art. 18 ust. 6 u.ś.u.d.e. \cite{usude2002}, art. 218a k.p.k. (zabezpieczenie) oraz art. 217 w zw. z art. 236a k.p.k. (wydanie) \cite{kpk1997} Sąd powinien zażądać z logów serwera proxy/WWW i aplikacji:
+\begin{itemize}[itemsep=1pt, parsep=0pt, topsep=2pt]
+    \item \textbf{Pełnej 5-krotki z logów brzegowych} z chwili odbioru żądania \code{HTTP POST}: zaufanego IP klienta (z gniazda TCP/UDP na brzegu, nie z lewej części \code{X-Forwarded-For}), \textbf{portu źródłowego}, docelowego IP/portu oraz protokołu (\code{TCP}/\code{UDP}). Przy zewnętrznym CDN (Cloudflare, Akamai) bez surowych logów brzegowych (\emph{Logpush}) port źródłowy należy pozyskać od dostawcy CDN lub użyć Planu B.
+    \item \textbf{Znacznika czasu sieciowego w UTC} (co najmniej do sekundy) odbioru żądania HTTP - nie pola \code{created_at} z bazy danych, które bywa opóźnione przez moderację lub cache.
+    \item \textbf{Metadanych aplikacji}: nagłówka \code{User-Agent} (współcześnie zredukowanego do klasy OS, np. \code{Android 10; K} w Chrome lub \code{iPhone} w Safari; dokładny model wymaga \code{Sec-CH-UA-Model} przez wcześniejsze \code{Accept-CH} i działa wyłącznie w Chromium, nie w Safari/Firefox), \code{Accept-Language}, \code{cookie}/ID sesji, rozmiaru żądania i powiązanych wpisów.
+    \item \textbf{Zabezpieczenia treści}: treści i ID komentarza, dokładnego URL oraz logów edycji lub usunięcia.
+\end{itemize}
+
+\lead{Scenariusz awaryjny (Plan B): brak portu źródłowego.} Domyślne konfiguracje Nginx/Apache, standardowe plany Cloudflare i serwery \emph{origin} logujące wyłącznie \code{XFF}/\code{CF-Connecting-IP} często \textbf{nie zapisują portu źródłowego klienta}. Jeśli operator prowadzi logowanie CGNAT \emph{per-session} lub utrzymuje logi NetFlow/IPFIX, może skorelować ruch po zawężonym zestawie: publiczne IP źródłowe, docelowe IP serwisu (\code{203.0.113.25}), port \code{443} oraz czas \code{UTC} (wsparte korelacją kolejnych żądań lub wolumenu bajtów, co redukuje zbiór do ok. 1--3 użytkowników). Przy powszechnym \emph{Port Block Allocation} (PBA), zapisującym tylko zakres portów bez docelowego IP, brak portu źródłowego może jednak obiektywnie uniemożliwić korelację.
+
+\section{Informacje wymagane od operatora, MVNO i roaming}
+
+Na podstawie publicznego IP Sąd ustala dysponenta puli w rejestrze \code{RIPE NCC / RDAP} i kieruje postanowienie (art. 218 § 1 k.p.k. oraz art. 45, 47 i 49 PKE \cite{pke2024}) o:
+\begin{itemize}[itemsep=1pt, parsep=0pt, topsep=2pt]
+    \item \textbf{Logi CGNAT i sesje PGW/SMF-UPF}: wskazanie sesji NAT \textbf{aktywnej w chwili} $T_{\text{POST}}$ (\code{start <= T_POST <= koniec}, bufor $\pm$5 s) dla 5-krotki lub Planu B (poza czystym PBA).
+    \item \textbf{Identyfikatory 3GPP} \cite{3gpp23003}: \code{IMSI} (karta SIM), \code{MSISDN} (numer telefonu), \code{IMEI} (aparat - weryfikacja klasy OS z \code{User-Agent} lub modelu z \code{Sec-CH-UA-Model}) oraz \code{ECGI/Cell-ID}.
+    \item \textbf{Dane abonenta (CRM)}: imię, nazwisko, PESEL i adres z umowy lub rejestracji \emph{prepaid}.
+\end{itemize}
+
+\lead{Realia MVNO i roamingu.} W polskim modelu \emph{Light MVNO} (Mobile Vikings w Play, Lycamobile w Plus) RDAP wskazuje MNO, który przekazuje \code{IMSI}/\code{MSISDN} i odsyła Sąd po dane CRM do MVNO; w \emph{Full MVNO} operator wirtualny miewa własne IP w RDAP i własny CGNAT (MNO dostarcza tylko \code{ECGI}). Natomiast zagraniczna karta \emph{prepaid} z kraju UE bez rejestracji (np. Czechy, Holandia, Finlandia) w modelu \emph{Home-Routed Roaming} (tunel S8/N9) kieruje ruch do bramy operatora macierzystego - już RDAP wskazuje więc sieć zagraniczną bez danych abonenta.
+
+\begin{table}[H]
+    \centering
+    \caption{Zestawienie danych wymaganych do atrybucji autora wpisu, ich źródeł i retencji}\label{tab:dane}
+    \tablefont
+    \begin{tabularx}{\linewidth}{L{2.8cm} Y Y L{2.5cm}}
+        \toprule
+        \hcell{Podmiot} & \hcell{Wymagane informacje} & \hcell{Rola w korelacji} & \hcell{Typowa retencja} \\
+        \midrule
+        Usługodawca (Proxy / WWW) lub CDN & 5-krotka (w Planie B: IP źródłowe/docelowe, port 443, TCP/UDP), czas HTTP w UTC & Klucz do korelacji aktywnej sesji w bramie CGNAT & Brak normy ustawowej (zwykle 7--90 dni) \\
+        \midrule
+        Usługodawca (Aplikacja) & Treść i ID wpisu, \code{User-Agent} / \code{Sec-CH-UA-Model}, \code{cookie}, rozmiar & Dowód treści, zgodność OS/\code{IMEI} i wsparcie Planu B & Zależna od polityki serwisu i RODO \\
+        \midrule
+        MNO / Full MVNO (CGNAT / PGW / SMF-UPF) & Logi NAT, sesja PGW/SMF-UPF, \code{IMSI}, \code{IMEI}, \code{MSISDN}, \code{ECGI/Cell-ID} & Zawężenie ruchu do karty SIM, aparatu i sektora & 12 miesięcy (art. 47 PKE \cite{pke2024}) \\
+        \midrule
+        MNO / MVNO (CRM) & Dane abonenta (umowa lub rejestracja \emph{prepaid}: PESEL, adres) & Powiązanie \code{MSISDN}/\code{IMSI} z osobą fizyczną & Czas umowy + okresy ustawowe \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
