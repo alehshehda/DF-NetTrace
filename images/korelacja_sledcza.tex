@@ -33,8 +33,8 @@
     (7.6,-2.35);
 
   % --- Krok 2: Usługodawca -> Sąd ---
-  \draw[flow, draw=acadBlue] (7.6,-3.35) --
-    node[flowlabel, above=2pt, text=acadBlue] {2) 5-krotka (lub IP + cel + UTC), User-Agent, logi CDN}
+  \draw[flow] (7.6,-3.35) --
+    node[flowlabel, above=2pt] {2) 5-krotka (lub IP + cel + UTC), User-Agent, logi CDN}
     (0,-3.35);
 
   % --- Krok 3: Sąd -> Operator ---
@@ -50,12 +50,12 @@
   };
 
   % --- Krok 5: Operator -> Sąd ---
-  \draw[flow, draw=acadBlue] (15.2,-6.85) --
-    node[flowlabel, above=2pt, pos=0.75, text=acadBlue] {5) Dane abonenta (lub wskazanie MVNO), MSISDN, IMEI}
+  \draw[flow] (15.2,-6.85) --
+    node[flowlabel, above=2pt, pos=0.75] {5) Dane abonenta (lub wskazanie MVNO), MSISDN, IMEI}
     (0,-6.85);
 
   % --- Krok 6: Ocena dowodowa Sądu ---
-  \node[accent, text width=5.2cm, align=center] at (0,-7.95) {%
+  \node[block, text width=5.2cm, align=center] at (0,-7.95) {%
     \textbf{6) Ocena dowodowa i dalsze czynności}\\
     Abonent $\neq$ automatycznie sprawca (weryfikacja urządzenia)%
   };

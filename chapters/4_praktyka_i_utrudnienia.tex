@@ -29,13 +29,13 @@ Nawet bezbłędne przejście całego łańcucha ma istotne ograniczenie: korelac
         \midrule
         Brak portu źródłowego lub błąd TCP/UDP & Odmowa korelacji CGNAT albo pominięcie ruchu HTTP/3 (UDP/443) & Żądać 5-krotki z CDN/proxy; przy braku portu uruchomić Plan B (o ile MNO loguje \emph{per-session}/NetFlow; przy PBA bariera obiektywna) \\
         \midrule
-        Rozjazd czasu (DB vs HTTP / Keep-Alive) & Przeszukanie tylko czasu startu NAT w oknie $\pm$5 s daje pusty wynik przy sesjach HTTP/2/QUIC & Żądać czasu brzegowego \code{HTTP POST} UTC i korelacji sesji NAT aktywnej w $T_{\text{POST}}$ ($\pm$5 s) \\
+        Rozjazd czasu (DB vs HTTP / Keep-Alive) & Przeszukanie tylko czasu startu NAT w oknie $\pm$5 s daje pusty wynik przy sesjach HTTP/2/QUIC & Żądać czasu brzegowego \code{HTTP POST} w UTC i korelacji sesji NAT aktywnej w $T_{\text{POST}}$ ($\pm$5 s) \\
         \midrule
         Fałszywy \code{XFF}, widget, skan PDF & Podanie adresu spoza zaufanego proxy lub nieczytelnego skanu & Wymagać surowego pliku CSV/JSON z logów brzegowych (zaufany wpis proxy/CDN/widgetu) \\
         \midrule
         Nadpisanie logów i jurysdykcja & Krótka retencja WWW oraz zwłoka formalna niszczą ślad sieciowy & Niezwłoczne zabezpieczenie (art. 218a k.p.k. lub art. 6 \emph{e-Evidence} + art. 5 ust. 3 / END) \\
         \midrule
-        Abonent $\neq$ sprawca (VPN, MVNO, SIM) & Hotspot, VPN, Private Relay, MVNO lub obcy \emph{prepaid} zrywają powiązanie & Korelować \code{IMEI} z klasą OS w \code{User-Agent}, sprawdzać \code{ECGI} i zabezpieczyć telefon \\
+        Abonent $\neq$ sprawca (VPN, MVNO, SIM) & Hotspot, VPN, Private Relay, MVNO lub obcy prepaid zrywają powiązanie & Korelować \code{IMEI} z klasą OS w \code{User-Agent}, sprawdzać \code{ECGI} i zabezpieczyć telefon \\
         \bottomrule
     \end{tabularx}
 \end{table}

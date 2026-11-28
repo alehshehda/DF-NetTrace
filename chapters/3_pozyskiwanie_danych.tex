@@ -8,13 +8,13 @@ Identyfikacja abonenta jest procesem dwuetapowym. Sąd nie może zacząć od ope
 
 Na podstawie art. 18 ust. 6 u.ś.u.d.e. \cite{usude2002}, art. 218a k.p.k. oraz art. 217 w zw. z art. 236a k.p.k. \cite{kpk1997} Sąd powinien zażądać z logów serwera proxy/WWW i aplikacji:
 \begin{itemize}[itemsep=1pt, parsep=0pt, topsep=2pt]
-    \item \textbf{Pełnej 5-krotki z logów brzegowych} z chwili odbioru żądania \code{HTTP POST}: zaufanego IP klienta (z gniazda TCP/UDP na brzegu, nie z części \code{X-Forwarded-For}), portu źródłowego, docelowego IP/portu oraz protokołu (\code{TCP}/\code{UDP}). Przy zewnętrznym CDN (Cloudflare, Akamai) bez surowych logów brzegowych, port źródłowy należy pozyskać od dostawcy CDN lub użyć Planu B.
+    \item \textbf{Pełnej 5-krotki z logów brzegowych} z chwili odbioru żądania \code{HTTP POST}: zaufanego IP klienta (z gniazda TCP/UDP na brzegu, nie z niezaufanej części \code{X-Forwarded-For}), portu źródłowego, docelowego IP/portu oraz protokołu (\code{TCP}/\code{UDP}). Przy zewnętrznym CDN (Cloudflare, Akamai) bez surowych logów brzegowych port źródłowy należy pozyskać od dostawcy CDN lub użyć Planu B.
     \item \textbf{Znacznika czasu sieciowego w UTC} odbioru żądania HTTP - nie pola \code{created_at} z bazy danych, które bywa opóźnione przez moderację lub cache.
     \item \textbf{Metadanych aplikacji}: nagłówka \code{User-Agent}, \code{Accept-Language}, \code{cookie}/ID sesji, rozmiaru żądania i powiązanych wpisów.
     \item \textbf{Zabezpieczenia treści}: treści i ID komentarza, dokładnego URL oraz logów edycji lub usunięcia.
 \end{itemize}
 
-\lead{Scenariusz awaryjny (Plan B): brak portu źródłowego.} Domyślne konfiguracje Nginx/Apache, standardowe plany Cloudflare i serwery \emph{origin} logujące wyłącznie \code{XFF}/\code{CF-Connecting-IP} często nie zapisują portu źródłowego klienta. Jeśli operator prowadzi logowanie CGNAT \emph{per-session} lub utrzymuje logi NetFlow/IPFIX, może skorelować ruch po zawężonym zestawie: publiczne IP źródłowe, docelowe IP serwisu (\code{203.0.113.25}), port \code{443} oraz czas \code{UTC} (wsparte korelacją kolejnych żądań lub wolumenu bajtów, co redukuje zbiór użytkowników). Przy powszechnym \emph{Port Block Allocation} (PBA), zapisującym tylko zakres portów bez docelowego IP, brak portu źródłowego może jednak uniemożliwić korelację.
+\lead{Scenariusz awaryjny (Plan B): brak portu źródłowego} Domyślne konfiguracje Nginx/Apache, standardowe plany Cloudflare i serwery \emph{origin} logujące wyłącznie \code{XFF}/\code{CF-Connecting-IP} często nie zapisują portu źródłowego klienta. Jeśli operator prowadzi logowanie CGNAT \emph{per-session} lub utrzymuje logi NetFlow/IPFIX, może skorelować ruch po zawężonym zestawie: publiczne IP źródłowe, docelowe IP serwisu (\code{203.0.113.25}), port \code{443} oraz czas UTC (wsparte korelacją kolejnych żądań lub wolumenu bajtów, co redukuje zbiór użytkowników). Przy powszechnym \emph{Port Block Allocation} (PBA), zapisującym tylko zakres portów bez docelowego IP, brak portu źródłowego może jednak uniemożliwić korelację.
 
 \section{Informacje wymagane od operatora, MVNO i roaming}
 
