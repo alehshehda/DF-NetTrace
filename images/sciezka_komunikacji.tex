@@ -45,8 +45,8 @@
     node[flowlabel, below=2pt, text=acadMuted] {S1-U/S5 (4G) / N3 (5G)}
     (cgnat.west);
 
-  \draw[flow, draw=acadBlue] (cgnat.east) --
-    node[flowlabel, above=2pt, text=acadBlue] {Internet (BGP / AS)}
+  \draw[flow] (cgnat.east) --
+    node[flowlabel, above=2pt, text=acadMuted] {Internet (BGP / AS)}
     node[flowlabel, below=2pt, text=acadMuted] {HTTPS / QUIC (:443)}
     (cdn.west);
 

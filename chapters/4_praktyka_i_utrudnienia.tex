@@ -2,20 +2,20 @@
 
 \section{Praktyki podmiotów i typowe \enquote{sztuczki}}
 
-W praktyce ani operatorzy komórkowi, ani usługodawcy internetowi nie udzielają danych o klientach chętnie ani proaktywnie. Decydują o tym ryzyko kar z RODO \cite{rodo2016} i odpowiedzialności za naruszenie tajemnicy komunikacji elektronicznej, koszty obsługi zapytań oraz ochrona wizerunku. Zamiast otwartej odmowy podmioty stosują taktykę \textbf{skrajnego formalizmu} i minimalizmu odpowiedzi:
+W praktyce ani operatorzy komórkowi, ani usługodawcy internetowi nie udzielają danych o klientach chętnie ani proaktywnie. Decydują o tym ryzyko kar z RODO \cite{rodo2016} i odpowiedzialności za naruszenie tajemnicy komunikacji elektronicznej, koszty obsługi zapytań oraz ochrona wizerunku. Zamiast otwartej odmowy podmioty stosują taktykę skrajnego formalizmu i minimalizmu odpowiedzi:
 
 \begin{itemize}[itemsep=2pt, topsep=3pt]
     \item \textbf{Kwestionowanie błędnej podstawy prawnej.} Jeżeli Sąd zażąda danych od portalu WWW na podstawie art. 218 § 1 k.p.k. (zastrzeżonego dla przedsiębiorców telekomunikacyjnych) zamiast art. 18 ust. 6 u.ś.u.d.e. \cite{usude2002}, art. 218a k.p.k. (zabezpieczenie) i art. 217 w zw. z art. 236a k.p.k. (wydanie) \cite{kpk1997}, usługodawca odmawia lub ogranicza się do zamrożenia danych bez ich wydania.
     \item \textbf{Pułapka braku portu źródłowego i protokołu TCP/UDP.} Gdy Sąd pyta operatora o samo IP i godzinę, operator odpisuje, że ze względu na CGNAT identyfikacja jest niemożliwa - nie proponując korelacji po docelowym IP (o ile prowadzi logowanie \emph{per-session} lub NetFlow; przy czystym \emph{Port Block Allocation} brak portu jest już barierą obiektywną). Podobnie sztywne zapytanie o \enquote{połączenie TCP:443} daje pusty wynik przy ruchu HTTP/3 (UDP/443).
-    \item \textbf{Rozjazd czasu bazy danych vs czasu sieciowego i stref czasowych.} Portale przekazują niekiedy czas zapisu w bazie (\code{created_at} po przejściu przez moderację lub cache) zamiast dokładnego czasu \code{HTTP POST} na brzegu sieci, albo podają czas lokalny (CET/CEST) bez wskazania strefy. Przesunięcie nawet o kilkanaście sekund lub 1--2 godziny rozbija dopasowanie w logach CGNAT.
-    \item \textbf{Ukrycie źródła za CDN, fałszowanie \code{XFF} i zewnętrzne widgety.} Usługodawcy oddają czasem logi wewnętrznego serwera aplikacji (z adresem proxy zamiast klienta) albo niezaufaną, lewą stronę nagłówka \code{X-Forwarded-For}, którą sprawca mógł sam dopisać i sfałszować w żądaniu HTTP. Zdarza się też odesłanie Sądu do zewnętrznego dostawcy systemu komentarzy (np. widget typu Disqus) lub zagranicznego CDN przechowującego port źródłowy.
+    \item \textbf{Rozjazd czasu bazy danych vs czasu sieciowego i stref czasowych.} Portale przekazują niekiedy czas zapisu w bazie (\code{created_at} po przejściu przez moderację lub cache) zamiast dokładnego czasu \code{HTTP POST} na brzegu sieci, albo podają czas lokalny bez wskazania strefy. Przesunięcie nawet o kilkanaście sekund rozbija dopasowanie w logach CGNAT.
+    \item \textbf{Ukrycie źródła za CDN, fałszowanie \code{XFF} i zewnętrzne widgety.} Usługodawcy oddają czasem logi wewnętrznego serwera aplikacji (z adresem proxy zamiast klienta) albo niezaufaną, lewą stronę nagłówka \code{X-Forwarded-For}, którą sprawca mógł sam dopisać i sfałszować w żądaniu HTTP. Zdarza się też odesłanie Sądu do zewnętrznego dostawcy systemu komentarzy lub zagranicznego CDN przechowującego port źródłowy.
     \item \textbf{Złośliwy format danych i gra na czas.} Przekazywanie logów w formie skanu PDF bez warstwy tekstowej, obciętych tabel bez nagłówków kolumn czy kwestionowanie drobnych braków formalnych wydłuża korespondencję. Przy krótkiej retencji po stronie serwisów WWW prowadzi to do bezpowrotnego nadpisania logów.
     \item \textbf{Bariera jurysdykcyjna i granice \emph{e-Evidence}.} Spółki spoza Polski lub UE odsyłają Sąd do długotrwałej pomocy prawnej (MLAT). W obrębie UE proces ten skraca stosowane od 18 sierpnia 2026 r. rozporządzenie \emph{e-Evidence} (UE) 2023/1543 \cite{eevidence2023}. W sprawach o zniesławienie lub zniewagę (zagrożonych karą do 1 roku) europejski nakaz wydania (art. 5 ust. 3) pozwala uzyskać wyłącznie dane abonenta i dane identyfikacyjne (IP, port, czas), natomiast wydanie treści oraz szerszych danych o ruchu, takich jak \code{User-Agent} czy \code{cookie} (art. 5 ust. 4), wymaga przestępstwa zagrożonego karą pozbawienia wolności o górnej granicy co najmniej 3 lat (lub wybranych czynów katalogowych z art. 5 ust. 4 lit. b--c). Bez tego progu działa jednak nakaz zabezpieczenia na 60 dni z możliwością przedłużenia o 30 dni (art. 6 i art. 11), otwierający drogę do uzyskania zabezpieczonych danych poprzez Europejski Nakaz Dochodzeniowy (END) albo pomoc prawną (np. wobec Irlandii wyłączonej z END; Dania nie stosuje też \emph{e-Evidence}).
 \end{itemize}
 
 \section{Granice atrybucji technicznej}
 
-Nawet bezbłędne przejście całego łańcucha ma istotne ograniczenie: \textbf{korelacja logów identyfikuje abonenta i kartę SIM, a nie osobę fizycznie obsługującą telefon}. Między abonentem a sprawcą mogą wystąpić: korzystanie z telefonu przez domownika, udostępniony hotspot Wi-Fi (\emph{tethering}), karta \emph{prepaid} zarejestrowana \enquote{na słupa}, zagraniczna karta SIM bez rejestracji albo użycie VPN, sieci Tor lub wbudowanego w iOS mechanizmu \emph{Apple iCloud Private Relay} (dwuskokowe proxy w Safari maskujące adres IP operatora nawet bez świadomej instalacji VPN). Dodatkowo nagłówek \code{User-Agent} może zostać przez użytkownika łatwo zmodyfikowany.
+Nawet bezbłędne przejście całego łańcucha ma istotne ograniczenie: korelacja logów identyfikuje abonenta i kartę SIM, a nie osobę fizycznie obsługującą telefon. Między abonentem a sprawcą mogą wystąpić: korzystanie z telefonu przez współlokatora, udostępniony hotspot Wi-Fi, karta zarejestrowana \enquote{na słupa}, zagraniczna karta SIM bez rejestracji albo użycie VPN, sieci Tor lub wbudowanego w iOS mechanizmu \emph{Apple iCloud Private Relay} (dwuskokowe proxy w Safari maskujące adres IP operatora nawet bez świadomej instalacji VPN). Dodatkowo nagłówek \code{User-Agent} może zostać przez użytkownika łatwo zmodyfikowany.
 
 \begin{table}[H]
     \centering
@@ -29,13 +29,13 @@ Nawet bezbłędne przejście całego łańcucha ma istotne ograniczenie: \textbf
         \midrule
         Brak portu źródłowego lub błąd TCP/UDP & Odmowa korelacji CGNAT albo pominięcie ruchu HTTP/3 (UDP/443) & Żądać 5-krotki z CDN/proxy; przy braku portu uruchomić Plan B (o ile MNO loguje \emph{per-session}/NetFlow; przy PBA bariera obiektywna) \\
         \midrule
-        Rozjazd czasu (DB vs HTTP / Keep-Alive) & Przeszukanie tylko czasu startu NAT w oknie $\pm$5 s daje pusty wynik przy sesjach HTTP/2/QUIC & Żądać czasu brzegowego \code{HTTP POST} w ISO-8601 \code{UTC} i korelacji sesji NAT aktywnej w $T_{\text{POST}}$ ($\pm$5 s) \\
+        Rozjazd czasu (DB vs HTTP / Keep-Alive) & Przeszukanie tylko czasu startu NAT w oknie $\pm$5 s daje pusty wynik przy sesjach HTTP/2/QUIC & Żądać czasu brzegowego \code{HTTP POST} UTC i korelacji sesji NAT aktywnej w $T_{\text{POST}}$ ($\pm$5 s) \\
         \midrule
         Fałszywy \code{XFF}, widget, skan PDF & Podanie adresu spoza zaufanego proxy lub nieczytelnego skanu & Wymagać surowego pliku CSV/JSON z logów brzegowych (zaufany wpis proxy/CDN/widgetu) \\
         \midrule
         Nadpisanie logów i jurysdykcja & Krótka retencja WWW oraz zwłoka formalna niszczą ślad sieciowy & Niezwłoczne zabezpieczenie (art. 218a k.p.k. lub art. 6 \emph{e-Evidence} + art. 5 ust. 3 / END) \\
         \midrule
-        Abonent $\neq$ sprawca (VPN, MVNO, SIM) & Hotspot, VPN, Private Relay, MVNO lub obcy \emph{prepaid} zrywają powiązanie & Korelować \code{IMEI} z klasą OS w \code{User-Agent}/\code{Sec-CH-UA-Model}, sprawdzać \code{ECGI} i zabezpieczyć telefon \\
+        Abonent $\neq$ sprawca (VPN, MVNO, SIM) & Hotspot, VPN, Private Relay, MVNO lub obcy \emph{prepaid} zrywają powiązanie & Korelować \code{IMEI} z klasą OS w \code{User-Agent}, sprawdzać \code{ECGI} i zabezpieczyć telefon \\
         \bottomrule
     \end{tabularx}
 \end{table}

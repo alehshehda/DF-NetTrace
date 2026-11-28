@@ -1,6 +1,6 @@
 \chapter{Podsumowanie i rekomendacje dla Sądu}
 
-Brak rejestracji i weryfikacji użytkowników w serwisie internetowym daje wyłącznie \textbf{pozorną anonimowość}. W scenariuszu połączenia przez sieć komórkową ustalenie personaliów abonenta jest technicznie osiągalne, pod warunkiem zachowania właściwej kolejności działań, precyzyjnego doboru podstaw prawnych oraz uwzględnienia realiów CGNAT, CDN i MVNO.
+Brak rejestracji i weryfikacji użytkowników w serwisie internetowym daje wyłącznie pseudoanonimowość. W scenariuszu połączenia przez sieć komórkową ustalenie personaliów abonenta jest technicznie osiągalne, pod warunkiem zachowania właściwej kolejności działań, precyzyjnego doboru podstaw prawnych oraz uwzględnienia realiów CGNAT, CDN i MVNO.
 
 \section{Lista kontrolna dla postanowień Sądu}
 
@@ -10,13 +10,13 @@ Aby zminimalizować ryzyko formalistycznych odmów, pustych odpowiedzi i utraty 
     \item \textbf{Etap I - niezwłoczne zabezpieczenie i żądanie danych od usługodawcy} (w kraju: art. 18 ust. 6 u.ś.u.d.e. \cite{usude2002}, art. 218a oraz art. 217 w zw. z art. 236a k.p.k. \cite{kpk1997}; dla podmiotów w UE: nakaz wydania z art. 5 ust. 3 \emph{e-Evidence} \cite{eevidence2023} dla IP, portu i czasu oraz nakaz zabezpieczenia z art. 6 na 60+30 dni na potrzeby END albo pomocy prawnej wobec Irlandii; Dania nie stosuje też \emph{e-Evidence}):
     \begin{itemize}[itemsep=1pt, topsep=2pt]
         \item wskazać dokładny URL, ID i treść komentarza oraz przybliżony czas publikacji (a w razie korzystania z zewnętrznego widgetu komentarzy lub zewnętrznego CDN - objąć żądaniem także ich dostawców);
-        \item zażądać w formacie tekstowym (CSV/JSON) \textbf{pełnej 5-krotki połączenia} z logów brzegowych (Reverse Proxy / CDN): zaufanego publicznego IP klienta, \textbf{portu źródłowego klienta}, docelowego IP i portu oraz protokołu (\code{TCP}/\code{UDP});
-        \item wymagać znacznika czasu odbioru żądania \code{HTTP POST} w standardzie \textbf{UTC} (nie tylko czasu zapisu w bazie danych), nagłówka \code{User-Agent} (ewentualnie \code{Sec-CH-UA-Model}), rozmiaru żądania oraz powiązanych identyfikatorów sesji/\code{cookie}.
+        \item zażądać w formacie tekstowym (CSV/JSON) pełnej 5-krotki połączenia z logów brzegowych (Reverse Proxy / CDN): zaufanego publicznego IP klienta, portu źródłowego klienta, docelowego IP i portu oraz protokołu (\code{TCP}/\code{UDP});
+        \item wymagać znacznika czasu odbioru żądania \code{HTTP POST} w standardzie UTC (nie tylko czasu zapisu w bazie danych), nagłówka \code{User-Agent}, rozmiaru żądania oraz powiązanych identyfikatorów sesji/\code{cookie}.
     \end{itemize}
     \item \textbf{Etap II - ustalenie operatora i korelacja w sieci komórkowej} (podstawa: art. 218 § 1 k.p.k. i art. 45, 47, 49 PKE \cite{pke2024} w ramach 12-miesięcznej retencji):
     \begin{itemize}[itemsep=1pt, topsep=2pt]
         \item na podstawie publicznego IP ustalić dysponenta bloku w bazie RIPE NCC / RDAP;
-        \item przekazać operatorowi pełną 5-krotkę i czas \code{UTC}, żądając wskazania sesji CGNAT \textbf{aktywnej w chwili} $T_{\text{POST}}$ (\code{start <= T_POST <= koniec}, z buforem synchronizacji $\pm$5 s), a \textbf{w razie braku portu źródłowego (Plan B)} - korelacji po publicznym IP, docelowym IP serwisu, porcie 443, obu protokołach (\code{TCP}/\code{UDP}) i aktywności sesji (z zastrzeżeniem ograniczeń przy czystym PBA bez logów przepływów);
+        \item przekazać operatorowi pełną 5-krotkę i czas UTC, żądając wskazania sesji CGNAT aktywnej w chwili $T_{\text{POST}}$ (\code{start <= T_POST <= koniec}, z buforem synchronizacji $\pm$5 s), a \textbf{w razie braku portu źródłowego (Plan B)} - korelacji po publicznym IP, docelowym IP serwisu, porcie 443, obu protokołach (\code{TCP}/\code{UDP}) i aktywności sesji (z zastrzeżeniem ograniczeń przy czystym PBA bez logów przepływów);
         \item zażądać wydania identyfikatorów \code{IMSI}, \code{MSISDN}, \code{IMEI}, lokalizacji \code{ECGI/Cell-ID} oraz danych abonenta z CRM (a w modelu Light \textbf{MVNO} - wskazania operatora wirtualnego celem skierowania kolejnego postanowienia).
     \end{itemize}
     \item \textbf{Etap III - weryfikacja osobowego sprawstwa:}
